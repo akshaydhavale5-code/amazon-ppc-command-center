@@ -340,6 +340,7 @@ export function App() {
         {activeTab === 'reports' && (
           <ReportsUploader
             productMaster={productMaster}
+            pilotSkus={pilotSkus}
             searchTermsCount={searchTerms.length}
             placementsCount={placements.length}
             businessReportsCount={businessReports.length}

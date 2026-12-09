@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
+  BookOpen,
   CheckCircle2,
   Database,
+  Download,
   FileSpreadsheet,
   Lock,
+  Rocket,
   RotateCcw,
   UploadCloud,
-  AlertCircle,
 } from 'lucide-react';
 import {
   BusinessReportRow,
@@ -14,6 +17,7 @@ import {
   ProductMasterItem,
   SearchTermRow,
 } from '../types/amazon';
+import { exportStarterLaunchBulkCsv } from '../utils/csvExport';
 import {
   parseBusinessReportRows,
   parsePlacementReportRows,
@@ -24,6 +28,7 @@ import {
 
 interface ReportsUploaderProps {
   productMaster: ProductMasterItem[];
+  pilotSkus: ProductMasterItem[];
   searchTermsCount: number;
   placementsCount: number;
   businessReportsCount: number;
@@ -39,6 +44,7 @@ type UploadKey = 'master' | 'searchTerms' | 'placements' | 'business';
 
 export const ReportsUploader: React.FC<ReportsUploaderProps> = ({
   productMaster,
+  pilotSkus,
   searchTermsCount,
   placementsCount,
   businessReportsCount,
@@ -120,8 +126,65 @@ export const ReportsUploader: React.FC<ReportsUploaderProps> = ({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Restore Sample Nutramount Data
+          Restore Demo Data
         </button>
+      </div>
+
+      {/* Staged Zero-Waste Pre-Launch & Day-1 Bulk Launcher */}
+      <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-5 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              <Rocket className="h-4 w-4 text-indigo-500" />
+              Staged Zero-Waste Launch SOP & Day-1 Bulk Campaign Generator
+            </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              With 0–5 reviews and 1–3 basic photos, complete Days 1–3 listing fixes before uploading the Day-1 Starter Bulk CSV (₹300/day/SKU: ₹150 Low-Bid Auto + ₹150 Phrase Core + Starter Negatives).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => exportStarterLaunchBulkCsv(pilotSkus)}
+            disabled={pilotSkus.length === 0}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download Day-1 Starter Bulk CSV ({pilotSkus.length} SKUs)
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-3">
+            <div className="font-semibold text-amber-600 dark:text-amber-300">
+              Day 0: Account & Easy Ship Gate
+            </div>
+            <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>Clear ₹14K balance & verify Account Health = Healthy</li>
+              <li>Confirm Easy Ship pickup schedule & &gt;15 days stock</li>
+              <li>Verify Buy Box is active on all 5 pilot ASINs</li>
+            </ul>
+          </div>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-3">
+            <div className="font-semibold text-sky-600 dark:text-sky-300">
+              Days 1–3: Listing Trust & CVR Fix
+            </div>
+            <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>Expand gallery to 5–7 slots (NABL COA + FSSAI/AYUSH + Dosage)</li>
+              <li>Publish Brand Story + A+ Content comparison table</li>
+              <li>Turn on 5% green Clip Coupon + Subscribe & Save + Vine</li>
+            </ul>
+          </div>
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 p-3">
+            <div className="font-semibold text-emerald-600 dark:text-emerald-300">
+              Day 4+: Upload Bulk Starter CSV
+            </div>
+            <ul className="mt-1.5 space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>Ads Console → Bulk Operations → Upload downloaded CSV</li>
+              <li>Verify Auto campaigns use Dynamic Down Only (₹8 bid)</li>
+              <li>Wait 7 days, then export Search Term Report to negate ≥8-click bleeders</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       {/* Current Active Dataset Summary */}
@@ -129,7 +192,7 @@ export const ReportsUploader: React.FC<ReportsUploaderProps> = ({
         <StatusPill
           title="Product Master Catalog"
           count={`${productMaster.length} SKUs`}
-          detail="Nutramount + Aryayog pre-loaded"
+          detail={usingSampleData ? 'Sanitized Demo Data' : 'Live Local Data'}
         />
         <StatusPill
           title="SP Search Term Rows"
@@ -151,9 +214,9 @@ export const ReportsUploader: React.FC<ReportsUploaderProps> = ({
       {/* 4 Drag-and-Drop Uploaders */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <DropZoneCard
-          title="1. Product Master (Nutramount + Aryayog)"
-          subtitle="Upload updated .xlsx / .csv with ASINs, Stock Units & RTO % to refresh Break-Even ACoS across all 134 SKUs."
-          expectedCols="SKU ID, ASIN, Brand, Product Name, MRP (₹), Cost Price (₹), GST %, Amazon Price (₹), Stock, RTO %"
+          title="1. Product Master or Active Listings Report"
+          subtitle="Upload your local Product Master (.csv/.xlsx) OR Seller Central Active/Category Listings Report to sync SKUs, ASINs, Stock & COGS."
+          expectedCols="SKU ID / seller-sku, ASIN / asin1, Product Name / item-name, Cost Price (₹), GST %, Amazon Price (₹), Stock / quantity, RTO %"
           status={statusMap.master}
           onFile={(f) => handleFile('master', f)}
         />
@@ -180,22 +243,65 @@ export const ReportsUploader: React.FC<ReportsUploaderProps> = ({
         />
       </div>
 
+      {/* Click-by-Click Seller Central Report Navigation Guide */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 space-y-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+          <BookOpen className="h-4 w-4 text-indigo-500" />
+          How to Download Each Report from Amazon.in Seller Central (Click-by-Click)
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
+          {[
+            {
+              name: 'Category Listings Report (Pre-Launch Listing Audit)',
+              path: 'Seller Central Menu (☰) → Reports → Inventory Reports → Select "Category Listings Report" (or "Active Listings Report") → Request Report → Download',
+              freq: 'Once before launch (share here or upload to sync ASINs & stock)',
+            },
+            {
+              name: 'Business Report by Child Item (CVR & Organic Split)',
+              path: 'Seller Central Menu (☰) → Reports → Business Reports → By ASIN → "Detail Page Sales and Traffic by Child Item" → Date Range: Last 7 or 30 Days → Download (.csv)',
+              freq: 'Every Monday & Thursday',
+            },
+            {
+              name: 'Sponsored Products Search Term Report (Bleeders & Winners)',
+              path: 'Campaign Manager (Ads Console) → Measurement & Reporting → Sponsored Products → Reports → Create Report → Report Type: "Search term" | Time Unit: Summary | Last 14–30 Days → Download',
+              freq: 'Every Tuesday (Weekly Negative & Exact Harvest)',
+            },
+            {
+              name: 'Sponsored Products Placement Report (Top of Search vs PDP)',
+              path: 'Campaign Manager → Measurement & Reporting → Sponsored Products → Reports → Create Report → Report Type: "Placement" | Time Unit: Summary → Download',
+              freq: 'Every Saturday (Bid & Placement Modifier Tuning)',
+            },
+          ].map((r) => (
+            <div
+              key={r.name}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-1"
+            >
+              <div className="font-semibold text-slate-900 dark:text-white">{r.name}</div>
+              <div className="text-slate-600 dark:text-slate-300">{r.path}</div>
+              <div className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                Cadence: {r.freq}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Exact Column Mapping Guide for Product Master */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
           <Database className="h-4 w-4 text-indigo-500" />
-          Product Master Column Mapping Reference (`Product Master (Nutramount + Aryayog).xlsx`)
+          Product Master Column Mapping Reference (`Product_Master_Local_Backup.csv` / `.xlsx`)
         </div>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Your 134-SKU Product Master is already pre-loaded! To enrich it with live Amazon operational fields when you export from Excel, add or map these columns:
+          When exporting your private Product Master spreadsheet or Seller Central listings file, these columns map automatically:
         </p>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs">
           {[
-            ['SKU ID (Required)', 'Maps directly to your NM- / AY- SKU codes'],
-            ['ASIN (Recommended)', 'Needed to join Seller Central Business Reports'],
-            ['Amazon Price (₹)', 'Used as selling price for ACoS & Fee math'],
+            ['SKU ID / seller-sku', 'Maps directly to your NM- / AY- SKU codes'],
+            ['ASIN / asin1', 'Joins Seller Central Business Reports'],
+            ['Amazon Price (₹) / price', 'Used as selling price for ACoS & Fee math'],
             ['Cost Price (₹) + GST %', 'Ex-GST COGS + 12%/18% HSN tax extraction'],
-            ['Stock / Inventory', 'Triggers <15 days cover ad-pause guardrail'],
+            ['Stock / quantity', 'Triggers <15 days cover ad-pause guardrail'],
             ['RTO % (Default 12%)', 'Models Easy Ship COD return cost into Break-Even'],
             ['Referral Fee %', 'Amazon.in category fee (15–17% Health/Ayurveda)'],
             ['Easy Ship Fee (₹)', 'Weight handling + closing fee (~₹75–₹95/unit)'],

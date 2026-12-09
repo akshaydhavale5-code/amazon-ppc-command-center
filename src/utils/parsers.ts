@@ -107,14 +107,16 @@ export function parseProductMasterRows(
 
   rows.forEach((row, index) => {
     const skuId = parseStr(
-      pickField(row, ['SKU ID', 'SKU', 'Seller SKU', 'Merchant SKU'])
+      pickField(row, ['SKU ID', 'SKU', 'Seller SKU', 'seller-sku', 'Merchant SKU'])
     );
     const productName = parseStr(
-      pickField(row, ['Product Name', 'Title', 'Item Name'])
+      pickField(row, ['Product Name', 'Title', 'Item Name', 'item-name'])
     );
-    if (!skuId || !productName) return;
+    if (!skuId && !productName) return;
 
     const prev = existingMap.get(skuId.toLowerCase());
+    if (!skuId) return;
+    const resolvedName = productName || prev?.productName || skuId;
     const brandRaw = parseStr(pickField(row, ['Brand'])) || prev?.brand || 'Nutramount';
     const brand = brandRaw.toLowerCase().includes('arya') ? 'Aryayog' : 'Nutramount';
 
@@ -124,14 +126,14 @@ export function parseProductMasterRows(
       prev?.costPrice ||
       0;
     const amazonPriceRaw = parseNum(
-      pickField(row, ['Amazon Price (₹)', 'Amazon Price', 'Selling Price'])
+      pickField(row, ['Amazon Price (₹)', 'Amazon Price', 'Selling Price', 'price'])
     );
     const d2cPriceRaw = parseNum(pickField(row, ['D2C Price (₹)', 'D2C Price']));
     const gstRaw = parseNum(pickField(row, ['GST %', 'GST'])) || prev?.gstPct || 18;
     const gstPct = gstRaw > 0 && gstRaw < 1 ? Math.round(gstRaw * 100) : gstRaw;
 
     const stockUnits =
-      parseNum(pickField(row, ['Stock', 'Inventory', 'Available Quantity'])) ||
+      parseNum(pickField(row, ['Stock', 'Inventory', 'Available Quantity', 'quantity'])) ||
       prev?.stockUnits ||
       60;
     const rtoReturnPct =
@@ -142,8 +144,11 @@ export function parseProductMasterRows(
     parsed.push({
       sno: parseNum(pickField(row, ['Sno', 'S.No'])) || prev?.sno || index + 1,
       skuId,
-      asin: parseStr(pickField(row, ['ASIN', 'Child ASIN'])) || prev?.asin || `PENDING-${skuId.slice(-6)}`,
-      productName,
+      asin:
+        parseStr(pickField(row, ['ASIN', 'asin1', 'Child ASIN'])) ||
+        prev?.asin ||
+        `PENDING-${skuId.slice(-6)}`,
+      productName: resolvedName,
       brand,
       productType: parseStr(pickField(row, ['Product Type', 'Category'])) || prev?.productType || 'Nutraceutical',
       form: parseStr(pickField(row, ['Form'])) || prev?.form || 'Capsule',

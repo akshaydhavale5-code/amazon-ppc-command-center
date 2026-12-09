@@ -1,6 +1,7 @@
 import {
   BidPlacementRecommendation,
   BleederRecommendation,
+  ProductMasterItem,
   WinnerRecommendation,
 } from '../types/amazon';
 
@@ -122,4 +123,239 @@ export function exportBidAdjustmentsBulkCsv(adjustments: BidPlacementRecommendat
     a.action,
   ]);
   downloadCsv(`nutramount_bulk_bid_adjustments_${new Date().toISOString().slice(0, 10)}.csv`, headers, rows);
+}
+
+const STARTER_NEGATIVE_PHRASES = [
+  'cure',
+  'permanently',
+  'without insulin',
+  'free sample',
+  'wholesale',
+  'diy',
+  'homemade',
+  'raw powder 1kg',
+];
+
+/**
+ * Generates a Day-1 Staged Zero-Waste Starter Campaign Bulk Operations CSV
+ * (Auto Low-Bid Close/Substitutes + Long-Tail Phrase Core + Starter Negatives)
+ * for all active Pilot SKUs.
+ */
+export function exportStarterLaunchBulkCsv(pilotSkus: ProductMasterItem[]): void {
+  const headers = [
+    'Product',
+    'Entity',
+    'Operation',
+    'Campaign ID',
+    'Ad Group ID',
+    'Campaign Name',
+    'Ad Group Name',
+    'Start Date',
+    'Targeting Type',
+    'State',
+    'Daily Budget',
+    'SKU',
+    'ASIN',
+    'Ad Group Default Bid',
+    'Bid',
+    'Keyword Text',
+    'Match Type',
+    'Bidding Strategy',
+  ];
+
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rows: (string | number | boolean)[][] = [];
+
+  for (const sku of pilotSkus) {
+    const brandPrefix = sku.brand === 'Aryayog' ? 'AY' : 'NM';
+    const shortCode = sku.skuId.split('-')[2] || sku.skuId.slice(-6);
+    const autoCampaign = `SP_${brandPrefix}_${shortCode}_AUTO_LOW`;
+    const autoAdGroup = 'Auto_Close_Sub_Only';
+    const phraseCampaign = `SP_${brandPrefix}_${shortCode}_PHRASE_CORE`;
+    const phraseAdGroup = 'Phrase_High_Intent';
+
+    // 1. Low-Bid Auto Discovery Campaign (₹150/day, Dynamic Down Only)
+    rows.push([
+      'Sponsored Products',
+      'Campaign',
+      'Create',
+      autoCampaign,
+      '',
+      autoCampaign,
+      '',
+      today,
+      'Auto',
+      'enabled',
+      150,
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      'Dynamic bids - down only',
+    ]);
+    rows.push([
+      'Sponsored Products',
+      'Ad Group',
+      'Create',
+      autoCampaign,
+      autoAdGroup,
+      autoCampaign,
+      autoAdGroup,
+      '',
+      '',
+      'enabled',
+      '',
+      '',
+      '',
+      8.0,
+      '',
+      '',
+      '',
+      '',
+    ]);
+    rows.push([
+      'Sponsored Products',
+      'Product Ad',
+      'Create',
+      autoCampaign,
+      autoAdGroup,
+      autoCampaign,
+      autoAdGroup,
+      '',
+      '',
+      'enabled',
+      '',
+      sku.skuId,
+      sku.asin,
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    for (const neg of STARTER_NEGATIVE_PHRASES) {
+      rows.push([
+        'Sponsored Products',
+        'Campaign Negative Keyword',
+        'Create',
+        autoCampaign,
+        '',
+        autoCampaign,
+        '',
+        '',
+        '',
+        'enabled',
+        '',
+        '',
+        '',
+        '',
+        '',
+        neg,
+        'Negative Phrase',
+        '',
+      ]);
+    }
+
+    // 2. Long-Tail Phrase Core Campaign (₹150/day, Dynamic Down Only)
+    rows.push([
+      'Sponsored Products',
+      'Campaign',
+      'Create',
+      phraseCampaign,
+      '',
+      phraseCampaign,
+      '',
+      today,
+      'Manual',
+      'enabled',
+      150,
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      'Dynamic bids - down only',
+    ]);
+    rows.push([
+      'Sponsored Products',
+      'Ad Group',
+      'Create',
+      phraseCampaign,
+      phraseAdGroup,
+      phraseCampaign,
+      phraseAdGroup,
+      '',
+      '',
+      'enabled',
+      '',
+      '',
+      '',
+      10.0,
+      '',
+      '',
+      '',
+      '',
+    ]);
+    rows.push([
+      'Sponsored Products',
+      'Product Ad',
+      'Create',
+      phraseCampaign,
+      phraseAdGroup,
+      phraseCampaign,
+      phraseAdGroup,
+      '',
+      '',
+      'enabled',
+      '',
+      sku.skuId,
+      sku.asin,
+      '',
+      '',
+      '',
+      '',
+      '',
+    ]);
+
+    const cleanName = sku.productName.replace(/\(Demo\)/gi, '').trim().toLowerCase();
+    const cleanPack = sku.packSize.replace(/\./g, '').trim().toLowerCase();
+    const starterPhrases = [
+      `${cleanName}`,
+      `${cleanName} ${cleanPack}`,
+      `${sku.brand.toLowerCase()} ${cleanName}`,
+    ];
+
+    for (const kw of starterPhrases) {
+      rows.push([
+        'Sponsored Products',
+        'Keyword',
+        'Create',
+        phraseCampaign,
+        phraseAdGroup,
+        phraseCampaign,
+        phraseAdGroup,
+        '',
+        '',
+        'enabled',
+        '',
+        '',
+        '',
+        '',
+        10.0,
+        kw,
+        'Phrase',
+        '',
+      ]);
+    }
+  }
+
+  downloadCsv(
+    `nutramount_day1_starter_campaigns_${new Date().toISOString().slice(0, 10)}.csv`,
+    headers,
+    rows
+  );
 }

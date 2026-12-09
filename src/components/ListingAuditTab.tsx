@@ -39,7 +39,14 @@ export const ListingAuditTab: React.FC<ListingAuditTabProps> = ({
     pilotSkus.find((s) => s.skuId === selectedSkuId) ?? pilotSkus[0];
   const br = businessReports.find((r) => r.skuId === activeSku?.skuId);
   const econ = activeSku ? calculateUnitEconomics(activeSku, ruleConfig) : null;
-  const blueprint = activeSku ? LISTING_AUDIT_BLUEPRINTS[activeSku.skuId] : undefined;
+  const resolveBlueprint = (skuId: string) => {
+    if (LISTING_AUDIT_BLUEPRINTS[skuId]) return LISTING_AUDIT_BLUEPRINTS[skuId];
+    const upper = skuId.toUpperCase();
+    if (upper.includes('ASH')) return LISTING_AUDIT_BLUEPRINTS['DEMO-AYU-ASHWA-60'];
+    if (upper.includes('PCOS')) return LISTING_AUDIT_BLUEPRINTS['DEMO-NUT-PCOS-60'];
+    return undefined;
+  };
+  const blueprint = activeSku ? resolveBlueprint(activeSku.skuId) : undefined;
 
   if (!activeSku || !econ) return null;
 
