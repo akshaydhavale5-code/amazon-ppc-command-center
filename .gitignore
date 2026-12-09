@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+*.csv
+*.xlsx
+*.xls
+*.tsv
+.DS_Store
+Thumbs.db
